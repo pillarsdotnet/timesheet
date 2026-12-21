@@ -1,0 +1,11 @@
+This directory is deliberately empty of workflows.
+
+Forgejo's ListWorkflows takes the FIRST of .forgejo/workflows,
+.gitea/workflows and .github/workflows that exists in the tree, and uses it
+"no matter whether it contains workflows or not". This branch carries
+upstream's .github/workflows so that GitHub keeps running them, but nothing
+here should run on the Forgejo instance: this branch exists only to be
+mirrored. An empty .forgejo/workflows wins that search and leaves the
+instance with nothing to schedule.
+
+Only .yml and .yaml entries are read as workflows, so this file is inert.
