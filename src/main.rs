@@ -7688,7 +7688,14 @@ other: value
 
         assert!(result.is_ok());
         let stop_dt = start_dt + chrono::Duration::seconds(get_reminder_interval_secs() as i64);
-        let stamp = stop_dt.format("%y%m%d").to_string();
+        // The STAMP COMES FROM THE START, because do_rotate names the file
+        // after min_dt_in_log -- the earliest entry -- and the earliest entry
+        // here is the start. Deriving it from stop_dt instead made this test
+        // fail whenever the two fell on opposite sides of midnight: a window
+        // five minutes wide once a day, which is 0.35% of runs and which CI
+        // duly landed in at 01:56 UTC on 2026-12-27, looking for
+        // timesheet.261227 while do_rotate had written timesheet.261226.
+        let stamp = start_dt.format("%y%m%d").to_string();
         let rotated = dir.path().join(format!("timesheet.{}", stamp));
         let content = fs::read_to_string(&rotated).unwrap();
         let lines: Vec<&str> = content.lines().filter(|l| !l.is_empty()).collect();
