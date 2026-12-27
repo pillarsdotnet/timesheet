@@ -56,9 +56,23 @@ override_dh_auto_configure:
 		'$(CURDIR)' > $(CARGO_HOME)/config.toml
 	cargo --version
 	rustc --version
+	# From dpkg rather than by running it: cargo-auditable refuses to be
+	# invoked directly ("should be invoked through Cargo") and exits
+	# non-zero, so asking it here would fail the build.
+	dpkg-query -W -f='cargo-auditable $${Version}\n' cargo-auditable
 
 override_dh_auto_build:
-	cargo build --release --frozen
+	# "auditable", so the crate list lands in a .dep-v0 section of the
+	# binary. Without it trivy scans the package and finds nothing, and an
+	# empty SBOM reads downstream as audited-and-clean rather than as
+	# unmeasured - which is what this package did until 2026-12-26.
+	cargo auditable build --release --frozen
+	# Check it rather than trust the wrapper ran. A build with no audit
+	# section scans as nothing and passes, which is the exact failure this
+	# is here to stop.
+	readelf -S target/release/timesheet | grep -q '\.dep-v0' \
+	    || { echo "no .dep-v0 section: the audit data is missing, so the" >&2; \
+	         echo "vulnerability scan downstream would read nothing" >&2; exit 1; }
 	$(TEST_ENV) target/release/timesheet manpage > debian/timesheet.1
 
 override_dh_auto_test:

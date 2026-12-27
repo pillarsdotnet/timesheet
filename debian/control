@@ -5,6 +5,12 @@ Maintainer: Robert August Vincent II (Bob) <pillarsdotnet@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                cargo (>= 1.88) | cargo-1.91,
                rustc (>= 1.88) | rustc-1.91,
+# WHAT MAKES THIS PACKAGE SCANNABLE. Rust embeds no dependency list the way
+# Go does, so trivy reads a plain Rust binary as nothing at all - measured
+# 2026-12-26, when this package's SBOM carried zero components while its
+# Cargo.lock carried 204. "cargo auditable" writes the crate list into a
+# .dep-v0 section, which trivy reads as a "rustbinary" target.
+               cargo-auditable,
 Standards-Version: 4.7.0
 Homepage: https://github.com/pillarsdotnet/timesheet
 Rules-Requires-Root: no
